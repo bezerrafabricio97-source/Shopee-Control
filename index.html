@@ -31,6 +31,7 @@ select,input,textarea{font:inherit;padding:9px 10px;border:1px solid #cbd5e1;bor
 .card,.painel{background:#fff;border:1px solid var(--borda);border-radius:14px;box-shadow:0 1px 2px #1018280a}
 .card{padding:16px 18px}.card small{color:var(--suave);font-size:12px;text-transform:uppercase;letter-spacing:.4px}
 .card b{display:block;margin-top:6px;font-size:25px;font-variant-numeric:tabular-nums}.card span{display:block;color:var(--suave);font-size:12px;margin-top:4px}
+.logo{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#e0e7ff;color:#1e3a8a;font-size:12px;font-weight:700;margin-right:8px;vertical-align:middle;object-fit:cover}
 .pos{color:var(--verde)}.neg{color:var(--vermelho)}
 .painel{margin-bottom:18px;overflow:hidden}.painel>header{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;padding:14px 18px;border-bottom:1px solid var(--borda)}
 .painel h2{font-size:15px}.corpo{padding:16px 18px}.duas{display:grid;grid-template-columns:1fr 1fr;gap:18px}.duas>*{min-width:0}
@@ -65,14 +66,13 @@ main{padding:14px 12px 90px}.topo,.faixa{padding-left:12px;padding-right:12px}.c
 </head>
 <body>
 <div class="app">
-<aside class="menu"><div class="marca"><i>S</i>Shopee Control</div><nav><a href="#dashboard"><span aria-hidden="true">▦</span><span>Dashboard</span></a><a href="#financeiro"><span aria-hidden="true">💰</span><span>Financeiro</span></a><a href="#estoque"><span aria-hidden="true">📦</span><span>Estoque</span></a><a href="#margem"><span aria-hidden="true">📈</span><span>Margem</span></a><a href="#dados"><span aria-hidden="true">⇪</span><span>Dados</span></a></nav></aside>
+<aside class="menu"><div class="marca"><i>S</i>Shopee Control</div><nav><a href="#dashboard"><span aria-hidden="true">▦</span><span>Dashboard</span></a><a href="#financeiro"><span aria-hidden="true">💰</span><span>Financeiro</span></a><a href="#estoque"><span aria-hidden="true">📦</span><span>Estoque</span></a><a href="#margem"><span aria-hidden="true">📈</span><span>Margem</span></a></nav></aside>
 <div class="conteudo">
 <header class="topo"><h1 id="titulo">Dashboard</h1><div class="filtros">
-<div class="seg" id="f-loja"><button type="button" data-acao="loja" data-v="todas">Consolidado</button><button type="button" data-acao="loja" data-v="estamparia">Estamparia</button><button type="button" data-acao="loja" data-v="tmpsd">TMPSD</button></div>
+<div class="seg" id="f-loja"><button type="button" data-acao="loja" data-v="todas">TOTAL</button><button type="button" data-acao="loja" data-v="estamparia">Estamparia</button><button type="button" data-acao="loja" data-v="tmpsd">TMPSD</button></div>
 <select id="f-periodo" aria-label="Período"><option value="hoje">Hoje</option><option value="semana">Esta semana</option><option value="mes">Este mês</option><option value="30d">Últimos 30 dias</option><option value="tudo">Tudo</option></select>
-<select id="f-modo" aria-label="Modo"><option value="teste">Modo teste</option><option value="real">Meus dados</option></select>
 </div></header>
-<div id="faixa" class="faixa"></div>
+<div id="faixa" class="faixa teste" hidden></div>
 <main id="tela"></main>
 </div></div>
 <dialog id="modal"><form id="form"></form></dialog>
@@ -234,6 +234,10 @@ const Core = (() => {
     return Object.values(linhas).map(l => ({ ...l, disponivel: l.fisico - l.reservado - l.danificado,
       repor: !!l.contado && l.fisico - l.reservado - l.danificado <= db.config.minimo }));
   }
+  function vendidos(db, ini, fim) {
+    return db.pedidos.filter(p => valido(p) && p.data >= ini && p.data <= fim)
+      .flatMap(p => p.itens.map(i => ({ loja: p.loja, cor: cor(enviadoComo(i).cor), tamanho: tamanho(enviadoComo(i).tamanho), qtd: i.qtd })));
+  }
   function alertas(db, loja, hoje) {
     const a = [], naLoja = x => loja === "todas" || x.loja === loja;
     const peds = db.pedidos.filter(p => naLoja(p) && valido(p));
@@ -356,7 +360,7 @@ const Core = (() => {
     }
     return res;
   }
-  return { LOJAS, CAMPOS, COMPRAS, r2, norm, vazio, cor, tamanho, variacao, numero, dataISO, somarDias, intervalo, custoVigente, valido, faturamento, margemPedido, porProduto, resumo, dinheiro, estoque, chaveVar, divergente, autorizado, alertas, migrarLegado, csv, mapear, statusDe, importar };
+  return { LOJAS, CAMPOS, COMPRAS, r2, norm, vazio, cor, tamanho, variacao, numero, dataISO, somarDias, intervalo, custoVigente, valido, faturamento, margemPedido, porProduto, resumo, dinheiro, estoque, chaveVar, divergente, autorizado, alertas, vendidos, migrarLegado, csv, mapear, statusDe, importar };
 })();
 if (typeof module !== "undefined") module.exports = Core;
 </script>
@@ -364,8 +368,9 @@ if (typeof module !== "undefined") module.exports = Core;
 (() => {
 "use strict";
 const C = Core, $ = id => document.getElementById(id);
-const ANTIGA = "shopee-control-financeiro-v1", CHAVE = "shopee-control-v2", MODO = "shopee-control-modo";
+const ANTIGA = "shopee-control-financeiro-v1", CHAVE = "shopee-control-v2";
 const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const Z = n => R(n ?? 0);
 const R = n => n === null || n === undefined ? "—" : n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 const P = n => n === null || n === undefined ? "—" : n.toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + "%";
 const D = iso => iso ? iso.slice(0, 10).split("-").reverse().join("/") : "—";
@@ -380,37 +385,11 @@ const lojaNome = l => C.LOJAS[l] || "Compartilhado";
 
 const ler = k => { try { return localStorage.getItem(k); } catch { return null; } };
 let antigas = []; try { antigas = JSON.parse(ler(ANTIGA)) || []; } catch {}
-let modo = ler(MODO) || (antigas.length || ler(CHAVE) ? "real" : "teste");
-let db, memoriaTeste, bloqueado = false;
+let db, bloqueado = false;
 const ui = { loja: "todas", periodo: "mes", aba: "pedidos" };
 
-function demo() {
-  const d = C.vazio(), h = hoje(), dia = n => C.somarDias(h, -n);
-  const arte = ["TESTE Arte Sol", "TESTE Arte Mapa", "TESTE Arte Frase"];
-  d.custos.push({ id: "t1", tipo: "vinil", chave: arte[0], valor: 3.2, desde: "2026-01-01" }, { id: "t2", tipo: "vinil", chave: arte[1], valor: 5.1, desde: "2026-01-01" });
-  const cont = agora().slice(0, 8) + "01T00:00";
-  [["Preta", [9, 14, 3, 8]], ["Branca", [12, 10, 7, 2]], ["Vermelha", [4, 6, 5, 4]]].forEach(([c, q]) => ["P", "M", "G", "GG"].forEach((t, i) =>
-    d.movEstoque.push({ id: uid(), tipo: "contagem", modelo: "Regular", cor: c, tamanho: t, qtd: q[i], quando: cont, obs: "TESTE", loja: "" })));
-  const ped = (n, loja, ago, status, a, cor, tam, preco, rep, extra = {}) => d.pedidos.push({ id: "t" + n, loja, numero: "TESTE-" + n, data: dia(ago), status, prazo: status === "a_enviar" ? h : "", enviadoEm: status === "a_enviar" ? "" : dia(ago) + "T12:00",
-    dinheiro: status === "concluido" ? "liberado" : "retido", repasse: rep, dataLiberacao: status === "concluido" ? dia(ago) : "", ads: 0, itens: [{ arte: arte[a], modelo: "Regular", cor, tamanho: tam, qtd: 1, preco }], ...extra });
-  ped("001", "estamparia", 5, "concluido", 0, "Preta", "M", 39.97, 27.5);
-  ped("002", "estamparia", 3, "enviado", 1, "Branca", "G", 34.9, 23.1, { ads: 2 });
-  ped("003", "estamparia", 0, "a_enviar", 2, "Vermelha", "M", 33.97, 22.4);
-  ped("004", "tmpsd", 4, "concluido", 1, "Preta", "G", 44.9, 31.2);
-  ped("005", "tmpsd", 1, "enviado", 0, "Branca", "GG", 29.4, 19.1);
-  ped("006", "tmpsd", 0, "a_enviar", 0, "Preta", "G", 35.0, null);
-  d.pedidos[5].itens[0].tamanhoEnviado = "GG";
-  d.despesas.push({ id: "td1", tipo: "gasto", categoria: "Camisetas", valor: 110, data: dia(6), descricao: "TESTE compra de lisas", loja: "", pago: true },
-    { id: "td2", tipo: "gasto", categoria: "Ads", valor: 8, data: dia(2), descricao: "TESTE Ads", loja: "estamparia", pago: true },
-    { id: "td3", tipo: "gasto", categoria: "Vinil", valor: 168, data: C.somarDias(h, 4), descricao: "TESTE rolo de vinil", loja: "", pago: false },
-    { id: "td4", tipo: "saque", categoria: null, valor: 40, data: dia(2), descricao: "TESTE saque", loja: "estamparia", pago: true });
-  d.config.saldoCaixa = { valor: 300, data: dia(20) }; d.config.saldoShopee = { valor: 25, data: dia(20) };
-  d.importacoes.push({ loja: "estamparia", tipo: "pedidos", quando: agora(), arquivo: "exemplo-ficticio.csv", resumo: "TESTE" });
-  return d;
-}
 function carregar() {
   bloqueado = false;
-  if (modo === "teste") { db = memoriaTeste ||= demo(); return; }
   const bruto = ler(CHAVE);
   if (bruto) {
     try { db = JSON.parse(bruto); if (db.versao !== 2) throw 0; }
@@ -419,7 +398,6 @@ function carregar() {
   if (C.migrarLegado(db, antigas)) salvar();            // a chave antiga permanece intacta
 }
 function salvar() {
-  if (modo === "teste") return true;
   if (bloqueado) { alert("Os dados salvos não puderam ser lidos; nada será gravado por cima."); return false; }
   try { localStorage.setItem(CHAVE, JSON.stringify(db)); return true; }
   catch { alert("Não consegui salvar no navegador. Baixe um backup agora."); return false; }
@@ -431,7 +409,9 @@ const painel = (titulo, corpo, acoes = "") => `<section class="painel"><header><
 const card = (t, v, sub = "", c = "") => `<div class="card"><small>${t}</small><b class="${c}">${v}</b><span>${sub}</span></div>`;
 const btn = (acao, texto, extra = "", c = "btn") => `<button type="button" class="${c}" data-acao="${acao}" ${extra}>${texto}</button>`;
 const resumoAtual = loja => C.resumo(db, loja, ...C.intervalo(ui.periodo, hoje()));
-const ultima = loja => db.importacoes.filter(i => i.loja === loja).map(i => i.quando).sort().pop();
+/* logomarcas: preencher com data:image/png;base64,... */
+const LOGOS = { estamparia: "", tmpsd: "" };
+const marcaLoja = l => LOGOS[l] ? `<img class="logo" src="${LOGOS[l]}" alt="">` : `<span class="logo">${C.LOJAS[l][0]}</span>`;
 
 function telaDashboard() {
   const r = resumoAtual(ui.loja), $$ = C.dinheiro(db, ui.loja), est = C.estoque(db), al = C.alertas(db, ui.loja, hoje());
@@ -444,23 +424,24 @@ function telaDashboard() {
   const gastos = Object.entries(r.categorias).sort((a, b) => b[1] - a[1]), maior = Math.max(1, ...gastos.map(g => g[1]));
   return `<div class="cards">
     ${card("Faturamento", R(r.faturamento), `${r.pedidos} pedidos · ${r.unidades} un.`)}
-    ${card("Lucro líquido", temLucro ? R(r.lucro) : "—", parcial, temLucro ? cls(r.lucro) : "")}
-    ${card("Margem líquida", P(r.pct), "sobre o faturamento calculado", cls(r.pct))}
-    ${card("Unidades em estoque", contados.length ? contados.reduce((s, l) => s + l.fisico, 0) : "—", contados.length ? `${contados.reduce((s, l) => s + l.disponivel, 0)} disponíveis · estoque único` : "faça a primeira contagem")}
-    ${card("Caixa disponível", R($$.caixa), ui.loja !== "todas" ? "só na visão consolidada" : $$.caixa === null ? "informe o saldo em Dados" : "saldo informado + movimentos")}
+    ${card("Lucro líquido", Z(temLucro ? r.lucro : 0), parcial, temLucro ? cls(r.lucro) : "")}
+    ${card("Margem líquida", P(r.pct ?? 0), "sobre o faturamento calculado", cls(r.pct))}
+    ${card("Unidades em estoque", contados.reduce((s, l) => s + l.fisico, 0), contados.length ? `${contados.reduce((s, l) => s + l.disponivel, 0)} disponíveis · estoque único` : "ainda sem contagem")}
+    ${card("Caixa disponível", Z($$.caixa), ui.loja !== "todas" ? "só na visão TOTAL" : $$.caixa === null ? "ainda não informado" : "saldo informado + movimentos")}
     ${card("Retido na Shopee", R($$.retido), $$.retidoSemValor ? `+ ${$$.retidoSemValor} pedido(s) sem valor` : "repasses ainda não liberados")}
     ${card("Liberado pela Shopee", R($$.carteira ?? $$.liberado), $$.carteira !== null ? "na carteira, ainda não sacado" : "total já liberado em pedidos")}
     ${card("Contas a pagar (30 dias)", R(prox.reduce((s, d) => s + d.valor, 0)), `${prox.length} conta(s), inclui vencidas`)}
   </div>
   ${painel(`Precisa de atenção (${al.length})`, al.length ? al.slice(0, 12).map(a => `<div class="alerta ${a.nivel}"><span>${esc(a.texto)}</span><a href="#${a.ir}">ver</a></div>`).join("") + (al.length > 12 ? `<div class="vazio">e mais ${al.length - 12}</div>` : "") : `<div class="vazio">Nenhuma pendência.</div>`)}
-  ${painel("Lojas lado a lado", tabela(["Loja", "#Pedidos", "#Faturamento", "#Repasse", "#Lucro líquido", "#Margem", "Último relatório"],
-    [...lojas.map(([l, x]) => linhaLoja(C.LOJAS[l], x, ultima(l) ? D(ultima(l)) + " " + ultima(l).slice(11) : "nunca importado")), linhaLoja("Consolidado", tot, "inclui gastos compartilhados")], ""))}
+  ${painel("Lojas lado a lado", tabela(["Loja", "#Pedidos", "#Faturamento", "#Repasse", "#Lucro líquido", "#Margem", "Observação"],
+    [...lojas.map(([l, x]) => linhaLoja(marcaLoja(l) + C.LOJAS[l], x, "")), linhaLoja("TOTAL", tot, "inclui gastos compartilhados")], ""))}
   <div class="duas">
    ${painel("Dinheiro que saiu (pago no período)", gastos.length ? `<div class="corpo">${gastos.map(([c, v]) => `<div class="barra-cat"><span>${esc(c)}</span><span><i style="width:${v / maior * 100}%"></i></span><b>${R(v)}</b></div>`).join("")}</div>` : `<div class="vazio">Nenhum gasto no período.</div>`)}
    ${painel("Como o lucro é formado", tabela(["Item", "#Valor"], [["Repasse dos pedidos calculados", R(C.r2(r.lucroPedidos + Object.values(r.custosPecas).reduce((a, b) => a + b, 0)))], ...Object.entries(r.custosPecas).map(([k, v]) => ["(−) " + k, R(v)]), ["(−) Ads sem pedido atribuído", R(r.adsSemAtribuicao)], ["(−) Frete, ferramentas e outros", R(r.operacionais)], ["<b>Lucro líquido</b>", `<b>${temLucro ? R(r.lucro) : "—"}</b>`]].map(([a, b]) => `<tr><td>${a}</td><td class="n">${b}</td></tr>`), ""))}
   </div>
-  <p class="nota">As taxas da Shopee já saem antes do repasse e não são descontadas de novo. Compras de camiseta, vinil e embalagem reduzem o caixa; no lucro entra o custo de cada peça vendida. Gastos "compartilhados" aparecem só no consolidado. O lucro não inclui impostos nem retiradas dos sócios.</p>`;
+  <p class="nota">As taxas da Shopee já saem antes do repasse e não são descontadas de novo. Compras de camiseta, vinil e embalagem reduzem o caixa; no lucro entra o custo de cada peça vendida. Gastos "compartilhados" aparecem só no TOTAL. O lucro não inclui impostos nem retiradas dos sócios.</p>`;
 }
+const rodape = () => `<div class="acoes" style="margin-bottom:18px">${btn("saldos", "Informar saldos", "", "btn sec")}${btn("backup", "Baixar backup", "", "btn sec")}<label class="btn sec">Restaurar backup<input type="file" id="restaurar" accept=".json" hidden></label></div><p class="nota">Os dados ficam só neste navegador. Baixe o backup com frequência e nunca envie ao GitHub.</p>`;
 function telaFinanceiro() {
   const [ini, fim] = C.intervalo(ui.periodo, hoje()), naLoja = x => ui.loja === "todas" || x.loja === ui.loja;
   const abas = `<div class="seg" style="margin-bottom:14px">${[["pedidos", "Pedidos"], ["despesas", "Despesas e saques"]].map(([k, n]) => btn("aba", n, `data-v="${k}"`, ui.aba === k ? "ativo" : "")).join("")}</div>`;
@@ -472,21 +453,28 @@ function telaFinanceiro() {
       return `<tr><td>${esc(p.numero)}</td><td>${lojaNome(p.loja)}</td><td>${D(p.data)}</td><td class="larga">${p.itens.map(i => `${i.qtd}× ${esc(i.arte)} · ${esc(i.cor)} ${esc(i.tamanho)}`).join("<br>")}${div ? ' <span class="tag er">variação diferente</span>' : ""}</td>
         <td><span class="tag ${p.status === "a_enviar" ? "al" : ""}">${STATUS[p.status]}</span></td><td>${C.valido(p) ? `<span class="tag ${p.dinheiro === "liberado" ? "ok" : "al"}">${p.dinheiro === "liberado" ? "Liberado" : "Retido"}</span>` : "—"}</td>
         <td class="n">${R(C.faturamento(p))}</td><td class="n">${R(p.repasse)}</td><td class="n ${cls(m.lucro)}">${m.completo ? R(m.lucro) : m.valido ? `<span class="tag al" title="${esc(m.faltas.join(", "))}">falta dado</span>` : "—"}</td><td>${btn("pedido", "Abrir", `data-id="${esc(p.id)}"`, "mini")}</td></tr>`;
-    }), "Nenhum pedido. Importe um relatório em Dados ou cadastre um pedido."), btn("pedido", "+ Pedido"));
+    }), "Nenhum pedido ainda."), btn("pedido", "+ Pedido")) + rodape();
   }
   const l = db.despesas.filter(d => naLoja(d) && ((d.data >= ini && d.data <= fim) || d.pago === false)).sort((a, b) => b.data.localeCompare(a.data));
   const t = (tipo) => l.filter(d => d.tipo === tipo && d.pago !== false).reduce((s, d) => s + d.valor, 0);
   return abas + `<div class="cards">${card("Gastos pagos", R(t("gasto")))}${card("Sacado da Shopee", R(t("saque")))}${card("Aportes", R(t("aporte")))}${card("Retiradas", R(t("retirada")))}</div>` +
     painel("Movimentações", tabela(["Data / vencimento", "Tipo", "Categoria", "Loja", "Descrição", "Situação", "#Valor", ""], l.map(d => `<tr><td>${D(d.data)}</td><td>${TIPOS[d.tipo]}</td><td>${esc(d.categoria || "—")}</td><td>${lojaNome(d.loja)}</td><td class="larga">${esc(d.descricao || "—")}</td><td>${d.pago === false ? `<span class="tag ${d.data < hoje() ? "er" : "al"}">A pagar</span>` : '<span class="tag ok">Feito</span>'}</td><td class="n">${R(d.valor)}</td><td class="acoes">${d.pago === false ? btn("pagar", "Marcar pago", `data-id="${esc(d.id)}"`, "mini") : ""}${btn("despesa", "Editar", `data-id="${esc(d.id)}"`, "mini")}${btn("excluir-despesa", "Excluir", `data-id="${esc(d.id)}"`, "mini")}</td></tr>`), "Nenhuma movimentação no período."), btn("despesa", "+ Movimentação")) +
-    `<p class="nota">Saque não é gasto nem receita: só move o dinheiro da carteira Shopee para a conta.</p>`;
+    `<p class="nota">Saque não é gasto nem receita: só move o dinheiro da carteira Shopee para a conta.</p>` + rodape();
 }
 function telaEstoque() {
   const ordem = ["PP", "P", "M", "G", "GG", "XG"];
-  const l = C.estoque(db).sort((a, b) => a.modelo.localeCompare(b.modelo) || a.cor.localeCompare(b.cor) || ordem.indexOf(a.tamanho) - ordem.indexOf(b.tamanho));
+  const linhas = C.estoque(db);
+  CORES.forEach(c => TAMS.forEach(t => { const k = C.chaveVar("Regular", c, t); if (!linhas.some(x => x.chave === k)) linhas.push({ chave: k, modelo: "Regular", cor: c, tamanho: t, fisico: 0, reservado: 0, danificado: 0, devolvido: 0, disponivel: 0, contado: null }); }));
+  const [ini, fim] = C.intervalo(ui.periodo, hoje());
+  const vend = C.vendidos(db, ini, fim), tams = [...new Set([...TAMS, ...vend.map(v => v.tamanho)])], cores = [...new Set([...CORES, ...vend.map(v => v.cor)])];
+  const qv = (c, t, loja) => vend.filter(v => (!c || v.cor === c) && (!t || v.tamanho === t) && (!loja || v.loja === loja)).reduce((s, v) => s + v.qtd, 0);
+  const vendidosPainel = painel("Vendido no período, por cor e tamanho", tabela(["Cor", ...tams.map(t => "#" + t), "#TOTAL"], [...cores.map(c => `<tr><td>${esc(c)}</td>${tams.map(t => `<td class="n">${qv(c, t)}</td>`).join("")}<td class="n"><b>${qv(c)}</b></td></tr>`), `<tr><td><b>TOTAL</b></td>${tams.map(t => `<td class="n"><b>${qv("", t)}</b></td>`).join("")}<td class="n"><b>${qv()}</b></td></tr>`], "")) + `<p class="nota">${Object.entries(C.LOJAS).map(([k, n]) => `${n}: ${qv("", "", k)} un.`).join(" · ")}</p>`;
+  const l = linhas.sort((a, b) => a.modelo.localeCompare(b.modelo) || a.cor.localeCompare(b.cor) || ordem.indexOf(a.tamanho) - ordem.indexOf(b.tamanho));
   const total = k => l.filter(x => x.contado).reduce((s, x) => s + x[k], 0);
   const movs = [...db.movEstoque].sort((a, b) => b.quando.localeCompare(a.quando)).slice(0, 30);
   return `<div class="cards">${card("Físico", total("fisico"), "camisetas lisas na prateleira")}${card("Disponível", total("disponivel"), "físico − reservado − danificado")}${card("Reservado", l.reduce((s, x) => s + x.reservado, 0), "pedidos a enviar")}${card("Danificadas / devolvidas", `${l.reduce((s, x) => s + x.danificado, 0)} / ${l.reduce((s, x) => s + x.devolvido, 0)}`, "devolvida = estampada, à parte")}</div>
-  ${painel("Estoque único das duas lojas", tabela(["Modelo", "Cor", "Tamanho", "#Físico", "#Reservado", "#Disponível", "#Danificado", "#Devolvido", "Situação"], l.map(x => `<tr><td>${esc(x.modelo)}</td><td>${esc(x.cor)}</td><td>${esc(x.tamanho)}</td><td class="n">${x.contado ? x.fisico : "—"}</td><td class="n">${x.reservado}</td><td class="n"><b>${x.contado ? x.disponivel : "—"}</b></td><td class="n">${x.danificado}</td><td class="n">${x.devolvido}</td><td>${!x.contado ? '<span class="tag">sem contagem</span>' : x.reservado > x.fisico ? '<span class="tag er">falta peça</span>' : x.repor ? '<span class="tag al">repor</span>' : '<span class="tag ok">ok</span>'}</td></tr>`), "Registre a primeira contagem de cada cor e tamanho."), btn("estoque", "+ Movimentação"))}
+  ${vendidosPainel}
+  ${painel("Estoque único das duas lojas", tabela(["Modelo", "Cor", "Tamanho", "#Físico", "#Reservado", "#Disponível", "#Danificado", "#Devolvido", "Situação"], l.map(x => `<tr><td>${esc(x.modelo)}</td><td>${esc(x.cor)}</td><td>${esc(x.tamanho)}</td><td class="n">${x.fisico}</td><td class="n">${x.reservado}</td><td class="n"><b>${x.contado ? x.disponivel : 0}</b></td><td class="n">${x.danificado}</td><td class="n">${x.devolvido}</td><td>${!x.contado ? '<span class="tag">sem contagem</span>' : x.reservado > x.fisico ? '<span class="tag er">falta peça</span>' : x.repor ? '<span class="tag al">repor</span>' : '<span class="tag ok">ok</span>'}</td></tr>`), "Registre a primeira contagem de cada cor e tamanho."), btn("estoque", "+ Movimentação"))}
   ${painel("Últimas movimentações", tabela(["Quando", "Tipo", "Variação", "#Qtd", "Loja", "Observação", ""], movs.map(m => `<tr><td>${D(m.quando)} ${m.quando.slice(11)}</td><td>${esc(m.tipo)}</td><td>${esc(m.modelo)} ${esc(m.cor)} ${esc(m.tamanho)}</td><td class="n">${m.qtd}</td><td>${lojaNome(m.loja)}</td><td class="larga">${esc(m.obs || "—")}</td><td>${btn("excluir-mov", "Excluir", `data-id="${esc(m.id)}"`, "mini")}</td></tr>`), "Sem movimentações."))}
   <p class="nota">O estoque não é filtrado por loja nem período. Pedidos "A enviar" reservam peças; ao marcar como enviado depois da contagem, a baixa é automática. Alerta de reposição: disponível ≤ ${db.config.minimo}.</p>`;
 }
@@ -502,33 +490,16 @@ function telaMargem() {
   ${painel("Custos e datas de vigência", tabela(["Tipo", "Modelo / arte", "#Valor", "Vale a partir de", ""], [...db.custos].sort((a, b) => a.tipo.localeCompare(b.tipo) || a.chave.localeCompare(b.chave) || b.desde.localeCompare(a.desde)).map(c => `<tr><td>${esc(c.tipo)}</td><td class="larga">${esc(c.chave || "—")}</td><td class="n">${R(c.valor)}</td><td>${D(c.desde)}</td><td class="acoes">${btn("custo", "Editar", `data-id="${esc(c.id)}"`, "mini")}${btn("excluir-custo", "Excluir", `data-id="${esc(c.id)}"`, "mini")}</td></tr>`), "Sem custos."), btn("custo", "+ Custo"))}
   <p class="nota">Cada pedido usa o custo vigente na data dele. Para um preço novo, crie outro custo com a nova data em vez de editar o antigo. Por produto, repasse, embalagem e Ads são rateados pelo preço de cada item.</p>`;
 }
-function telaDados() {
-  const s = k => db.config[k] || { valor: "", data: hoje() };
-  return `${painel("Importar relatório da Shopee (CSV ou XLSX)", `<div class="corpo"><div class="grade">
-     <div class="campo"><label for="imp-loja">De qual loja?</label><select id="imp-loja"><option value="">Escolha…</option>${Object.entries(C.LOJAS).map(([k, n]) => `<option value="${k}">${n}</option>`).join("")}</select></div>
-     <div class="campo"><label for="imp-tipo">Que relatório?</label><select id="imp-tipo"><option value="pedidos">Pedidos</option><option value="repasses">Repasses liberados (Minha Renda)</option></select></div>
-     <div class="campo toda"><label for="imp-arq">Arquivo</label><input type="file" id="imp-arq" accept=".csv,.xlsx,.txt"></div></div>
-     <div id="imp-previa"></div><p class="nota" style="margin:10px 0 0">O arquivo é lido só neste navegador. Apenas as colunas escolhidas são guardadas; nome, endereço e telefone de comprador ficam de fora.</p></div>`)}
-  ${painel("Histórico de importações", tabela(["Quando", "Loja", "Relatório", "Arquivo", "Resultado"], [...db.importacoes].reverse().map(i => `<tr><td>${D(i.quando)} ${i.quando.slice(11)}</td><td>${lojaNome(i.loja)}</td><td>${esc(i.tipo)}</td><td>${esc(i.arquivo)}</td><td class="larga">${esc(i.resumo)}</td></tr>`), "Nada importado ainda."))}
-  ${painel("Saldos e preferências", `<form class="corpo" id="form-config"><div class="grade">
-     <div class="campo"><label>Saldo em conta/caixa (R$)</label><input name="caixa" inputmode="decimal" value="${s("saldoCaixa").valor}"></div><div class="campo"><label>no fim do dia</label><input type="date" name="caixaData" value="${s("saldoCaixa").data}"></div>
-     <div class="campo"><label>Saldo na carteira Shopee, duas lojas (R$)</label><input name="shopee" inputmode="decimal" value="${s("saldoShopee").valor}"></div><div class="campo"><label>no fim do dia</label><input type="date" name="shopeeData" value="${s("saldoShopee").data}"></div>
-     <div class="campo"><label>Repor quando disponível ≤</label><input type="number" min="0" name="minimo" value="${db.config.minimo}"></div>
-     <div class="campo"><label>Embalagem é cobrada por</label><select name="emb"><option value="unidade">unidade</option><option value="pedido" ${db.config.embalagemPor === "pedido" ? "selected" : ""}>pedido</option></select></div></div>
-     <p class="nota" style="margin:10px 0">Só movimentos com data depois do saldo informado alteram o saldo.</p><button class="btn">Salvar</button></form>`)}
-  ${painel("Backup", `<div class="corpo"><p class="nota">Os dados ficam só neste navegador, neste aparelho. Não há sincronização entre você e seu sócio. Limpar o navegador apaga tudo: baixe um backup com frequência e guarde em local privado, nunca no GitHub.</p><div class="acoes">${btn("backup", "Baixar backup")}<label class="btn sec">Restaurar backup<input type="file" id="restaurar" accept=".json" hidden></label></div></div>`)}`;
-}
-const TELAS = { dashboard: ["Dashboard", telaDashboard], financeiro: ["Financeiro", telaFinanceiro], estoque: ["Estoque", telaEstoque], margem: ["Margem", telaMargem], dados: ["Dados", telaDados] };
+const TELAS = { dashboard: ["Dashboard", telaDashboard], financeiro: ["Financeiro", telaFinanceiro], estoque: ["Estoque", telaEstoque], margem: ["Margem", telaMargem] };
 function desenhar() {
   const nome = TELAS[location.hash.slice(1)] ? location.hash.slice(1) : "dashboard";
   $("titulo").textContent = TELAS[nome][0]; document.title = TELAS[nome][0] + " · Shopee Control";
   document.querySelectorAll("nav a").forEach(a => { const on = a.hash === "#" + nome; a.classList.toggle("ativo", on); on ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"); });
-  $("f-loja").hidden = nome === "estoque" || nome === "dados"; $("f-periodo").hidden = $("f-loja").hidden;
+  $("f-loja").hidden = nome === "estoque"; $("f-periodo").hidden = false;
   document.querySelectorAll("#f-loja button").forEach(b => b.classList.toggle("ativo", b.dataset.v === ui.loja));
-  $("f-periodo").value = ui.periodo; $("f-modo").value = modo;
-  const up = Object.entries(C.LOJAS).map(([k, n]) => `${n}: ${ultima(k) ? D(ultima(k)) + " " + ultima(k).slice(11) : "nenhum relatório"}`).join(" · ");
-  $("faixa").className = "faixa " + modo;
-  $("faixa").textContent = bloqueado ? "ATENÇÃO: os dados salvos não puderam ser lidos. Nada será gravado por cima." : modo === "teste" ? "MODO TESTE — todos os números são fictícios. Alterações aqui não são salvas." : `Meus dados (somente neste navegador). Relatórios importados — ${up}`;
+  $("f-periodo").value = ui.periodo;
+  $("faixa").hidden = !bloqueado;
+  $("faixa").textContent = bloqueado ? "ATENÇÃO: os dados salvos não puderam ser lidos. Nada será gravado por cima." : "";
   $("tela").innerHTML = TELAS[nome][1]();
 }
 
@@ -586,78 +557,28 @@ function formCusto(id, arte) {
   });
 }
 
-/* ---------- importação e backup ---------- */
-async function lerXlsx(buf) {
-  const v = new DataView(buf), u = new Uint8Array(buf), txt = new TextDecoder();
-  let e = u.length - 22; while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--;
-  if (e < 0) throw new Error("Arquivo XLSX inválido.");
-  const arqs = {}; let o = v.getUint32(e + 16, true);
-  for (let i = 0; i < v.getUint16(e + 10, true); i++) {
-    const n = v.getUint16(o + 28, true), nome = txt.decode(u.subarray(o + 46, o + 46 + n)), loc = v.getUint32(o + 42, true);
-    arqs[nome] = { metodo: v.getUint16(o + 10, true), tam: v.getUint32(o + 20, true), ini: loc + 30 + v.getUint16(loc + 26, true) + v.getUint16(loc + 28, true) };
-    o += 46 + n + v.getUint16(o + 30, true) + v.getUint16(o + 32, true);
-  }
-  const xml = async nome => {
-    const a = arqs[nome]; if (!a) return null;
-    let d = u.subarray(a.ini, a.ini + a.tam);
-    if (a.metodo === 8) d = new Uint8Array(await new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer());
-    return new DOMParser().parseFromString(txt.decode(d), "application/xml");
-  };
-  const ss = await xml("xl/sharedStrings.xml");
-  const textos = ss ? [...ss.getElementsByTagName("si")].map(s => [...s.getElementsByTagName("t")].map(t => t.textContent).join("")) : [];
-  const folha = await xml(Object.keys(arqs).filter(n => /^xl\/worksheets\/.*\.xml$/.test(n)).sort()[0]);
-  if (!folha) throw new Error("Planilha não encontrada no arquivo.");
-  return [...folha.getElementsByTagName("row")].map(r => {
-    const l = [];
-    [...r.getElementsByTagName("c")].forEach(c => {
-      const letras = (c.getAttribute("r") || "").replace(/\d/g, "");
-      const col = letras ? [...letras].reduce((s, ch) => s * 26 + ch.charCodeAt(0) - 64, 0) - 1 : l.length;
-      const t = c.getAttribute("t"), val = c.getElementsByTagName("v")[0]?.textContent ?? "";
-      l[col] = t === "s" ? textos[Number(val)] : t === "inlineStr" ? c.textContent : val;
-    });
-    return Array.from(l, x => x ?? "");
-  }).filter(l => l.some(x => x !== ""));
-}
-async function previa() {
-  const arq = $("imp-arq").files[0], alvo = $("imp-previa"); if (!arq) return;
-  try {
-    if (arq.size > 10e6) throw new Error("Arquivo maior que 10 MB.");
-    const buf = await arq.arrayBuffer();
-    let linhas;
-    if (/\.xlsx$/i.test(arq.name)) linhas = await lerXlsx(buf);
-    else { let t; try { t = new TextDecoder("utf-8", { fatal: true }).decode(buf); } catch { t = new TextDecoder("windows-1252").decode(buf); } linhas = C.csv(t); }
-    if (linhas.length < 2) throw new Error("Não encontrei linhas de dados.");
-    const tipo = $("imp-tipo").value;
-    // o cabeçalho pode não ser a primeira linha (relatórios com título em cima)
-    let h = linhas.slice(0, 25).findIndex(l => C.mapear(l, tipo).numero >= 0); if (h < 0) h = 0;
-    const cab = linhas[h], dados = linhas.slice(h + 1), mapa = C.mapear(cab, tipo);
-    alvo.innerHTML = `<fieldset><legend>Confira as colunas (${dados.length} linhas)</legend><div class="grade">${C.CAMPOS[tipo].map(([k, nome, obr]) => `<div class="campo"><label>${nome}${obr ? " *" : ""}</label><select data-map="${k}"><option value="-1">— não importar —</option>${cab.map((c, i) => `<option value="${i}" ${mapa[k] === i ? "selected" : ""}>${esc(c)} (ex.: ${esc(String(dados[0]?.[i] ?? "").slice(0, 24))})</option>`).join("")}</select></div>`).join("")}</div><p class="erro" id="imp-erro"></p>${btn("importar", "Importar")}</fieldset>`;
-    alvo.dataset.arquivo = arq.name; alvo._dados = dados;
-  } catch (e) { alvo.innerHTML = `<p class="erro">${esc(e.message)}</p>`; }
-}
-function confirmarImportacao() {
-  const alvo = $("imp-previa"), loja = $("imp-loja").value, tipo = $("imp-tipo").value;
-  const mapa = Object.fromEntries([...alvo.querySelectorAll("[data-map]")].map(s => [s.dataset.map, Number(s.value)]));
-  try {
-    const copia = structuredClone(db), r = C.importar(copia, tipo, loja, alvo._dados, mapa);
-    const texto = `${r.novos} novos, ${r.atualizados} atualizados, ${r.ignorados} linhas ignoradas, ${r.naoEncontrados} pedidos não encontrados`;
-    if (!confirm(`${C.LOJAS[loja]} — ${texto}.\n\nConfirmar a importação?`)) return;
-    if (r.novos + r.atualizados === 0) { alert("Nada para importar. Confira as colunas e a loja."); return; }
-    copia.importacoes.push({ loja, tipo, quando: agora(), arquivo: alvo.dataset.arquivo, resumo: texto });
-    db = copia; if (modo === "teste") memoriaTeste = db; mudou();
-  } catch (e) { $("imp-erro").textContent = e.message; }
+/* ---------- saldos e backup ---------- */
+function formSaldos() {
+  const s = k => db.config[k] || { valor: "", data: hoje() };
+  abrir("Saldos informados", `<div class="grade">${campo("caixa", "Saldo em conta/caixa (R$)", s("saldoCaixa").valor, 'inputmode="decimal"')}${campo("caixaData", "no fim do dia", s("saldoCaixa").data, 'type="date"')}${campo("shopee", "Carteira Shopee, duas lojas (R$)", s("saldoShopee").valor, 'inputmode="decimal"')}${campo("shopeeData", "no fim do dia", s("saldoShopee").data, 'type="date"')}${campo("minimo", "Repor quando disponível ≤", db.config.minimo, 'type="number" min="0"')}</div>`, v => {
+    for (const [c, chave] of [["caixa", "saldoCaixa"], ["shopee", "saldoShopee"]]) {
+      const n = C.numero(v[c]); if (v[c].trim() && n === null) return "Saldo inválido.";
+      db.config[chave] = n === null ? null : { valor: n, data: v[c + "Data"] || hoje() };
+    }
+    db.config.minimo = Math.max(0, Number(v.minimo) || 0);
+  });
 }
 function backup() {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([JSON.stringify(db)], { type: "application/json" }));
-  a.download = `shopee-control-${modo === "teste" ? "TESTE-" : ""}backup-${hoje()}.json`; a.click(); URL.revokeObjectURL(a.href);
+  a.download = `shopee-control-backup-${hoje()}.json`; a.click(); URL.revokeObjectURL(a.href);
 }
 async function restaurar(arq) {
   try {
     const n = JSON.parse(await arq.text());
     if (n.versao !== 2 || !["pedidos", "despesas", "movEstoque", "importacoes", "custos"].every(k => Array.isArray(n[k])) || !n.config) throw 0;
-    if (!confirm("Substituir TODOS os dados deste modo pelo backup?")) return;
-    db = n; if (modo === "teste") memoriaTeste = n; bloqueado = false; mudou();
+    if (!confirm("Substituir TODOS os dados pelo backup?")) return;
+    db = n; bloqueado = false; mudou();
   } catch { alert("Este arquivo não é um backup válido do Shopee Control."); }
 }
 
@@ -671,31 +592,15 @@ document.addEventListener("click", e => {
     pagar: () => { const d = db.despesas.find(x => x.id === id); if (confirm("Marcar como paga hoje?")) { d.pago = true; d.data = hoje(); mudou(); } },
     "excluir-despesa": () => excluir("despesas", id, "Excluir esta movimentação?"), "excluir-pedido": () => excluir("pedidos", id, "Excluir este pedido do app? (nada muda na Shopee)"),
     "excluir-mov": () => excluir("movEstoque", id, "Excluir esta movimentação de estoque?"), "excluir-custo": () => excluir("custos", id, "Excluir este custo? Os cálculos mudam."),
-    importar: confirmarImportacao, backup })[acao]?.();
+    saldos: formSaldos, backup })[acao]?.();
 });
 document.addEventListener("change", e => {
   const t = e.target;
-  if (t.id === "imp-arq" || t.id === "imp-tipo") previa();
   if (t.id === "restaurar" && t.files[0]) restaurar(t.files[0]);
   if (t.id === "f-periodo") { ui.periodo = t.value; desenhar(); }
-  if (t.id === "f-modo") {
-    if (t.value === "real" && !confirm("Abrir MEUS DADOS? Eles ficam salvos só neste navegador, sem senha. Não use computador compartilhado.")) { t.value = modo; return; }
-    modo = t.value; try { localStorage.setItem(MODO, modo); } catch {} carregar(); desenhar();
-  }
-});
-document.addEventListener("submit", e => {
-  if (e.target.id !== "form-config") return;
-  e.preventDefault();
-  const v = Object.fromEntries(new FormData(e.target));
-  for (const [campoV, chave] of [["caixa", "saldoCaixa"], ["shopee", "saldoShopee"]]) {
-    const n = C.numero(v[campoV]);
-    if (v[campoV].trim() && n === null) return alert("Saldo inválido.");
-    db.config[chave] = n === null ? null : { valor: n, data: v[campoV + "Data"] || hoje() };
-  }
-  db.config.minimo = Math.max(0, Number(v.minimo) || 0); db.config.embalagemPor = v.emb; mudou(); alert("Salvo.");
 });
 window.addEventListener("hashchange", () => { desenhar(); scrollTo(0, 0); });
-window.addEventListener("storage", e => { if (e.key === CHAVE && modo === "real") { carregar(); desenhar(); } });
+window.addEventListener("storage", e => { if (e.key === CHAVE) { carregar(); desenhar(); } });
 carregar(); desenhar();
 })();
 </script>
