@@ -62,11 +62,32 @@ fieldset{border:1px solid var(--borda);border-radius:10px;margin:12px 0 0;paddin
 nav{flex-direction:row;justify-content:space-around}nav a{flex-direction:column;gap:2px;font-size:11px;padding:6px}
 main{padding:14px 12px 90px}.topo,.faixa{padding-left:12px;padding-right:12px}.cards{gap:9px}.card{padding:12px}.card b{font-size:19px}
 .grade{grid-template-columns:minmax(0,1fr)}}
+
+:root{--fundo:#f5f6fa;--borda:#e8ebf2}
+.menu{background:linear-gradient(180deg,#111a33,#0b1020)}.marca i{background:linear-gradient(135deg,#ff7a45,#ee4d2d)}
+nav a.ativo{background:#ffffff1a;box-shadow:inset 3px 0 0 #ff6a3d}nav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.topo{position:sticky;top:0;z-index:4;background:#ffffffee;backdrop-filter:blur(8px)}.seg button.ativo{background:#111a33;color:#fff}
+.herois{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:14px}
+.heroi{background:#fff;border:1px solid var(--borda);border-radius:18px;padding:20px 22px;box-shadow:0 6px 18px #1018280d}
+.heroi small,.destaque small{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.5px;opacity:.75}
+.heroi b{display:block;font-size:34px;margin:6px 0 2px;letter-spacing:-.5px;font-variant-numeric:tabular-nums}.heroi span{font-size:12px;opacity:.8}
+.heroi.escuro{background:linear-gradient(135deg,#17213f,#26376b);color:#fff;border:0}.heroi.bom{background:linear-gradient(135deg,#05603a,#099250);color:#fff;border:0}.heroi.ruim{background:linear-gradient(135deg,#912018,#d92d20);color:#fff;border:0}
+.lojas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:18px;margin-bottom:18px}
+.loja{background:#fff;border:1px solid var(--borda);border-top:4px solid #ee4d2d;border-radius:18px;padding:18px 20px;box-shadow:0 6px 18px #1018280d}.loja.tmpsd{border-top-color:#6941c6}
+.loja header{display:flex;gap:4px;align-items:center;margin-bottom:14px}.loja header span{color:var(--suave);font-size:12px}.loja header .logo{width:44px;height:44px;font-size:18px;color:#fff;margin-right:10px}
+.logo{background:#ee4d2d;color:#fff}.tmpsd .logo{background:#6941c6}
+.destaque{display:grid;grid-template-columns:1fr 1fr;gap:10px;background:var(--fundo);border-radius:12px;padding:12px 14px;margin-bottom:12px}.destaque b{font-size:24px}
+dl{display:grid;grid-template-columns:1fr auto;gap:7px;margin:0}dt{color:var(--suave)}dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.conta{padding:8px 18px}.conta div{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px dashed var(--borda)}.conta .sub{font-weight:700}.conta .fim{border:0;font-size:17px;font-weight:700}
+.bola{display:inline-block;width:11px;height:11px;border-radius:50%;border:1px solid #98a2b3;margin-right:7px;background:#98a2b3}.bola.preta{background:#111}.bola.branca{background:#fff}.bola.vermelha{background:#d92d20}
+@media(max-width:760px){.herois{grid-template-columns:minmax(0,1fr);gap:10px}.heroi{padding:15px 18px}.heroi b{font-size:28px}.topo{position:static}}
+.arte{display:block;color:var(--suave);white-space:normal;line-height:1.35;margin-top:2px}.qtd{font-size:18px}.logo.tmpsd{background:#6941c6}.larga{white-space:normal}
+@media(max-width:760px){.larga{min-width:0}}
 </style>
 </head>
 <body>
 <div class="app">
-<aside class="menu"><div class="marca"><i>S</i>Shopee Control</div><nav><a href="#dashboard"><span aria-hidden="true">▦</span><span>Dashboard</span></a><a href="#financeiro"><span aria-hidden="true">💰</span><span>Financeiro</span></a><a href="#estoque"><span aria-hidden="true">📦</span><span>Estoque</span></a><a href="#margem"><span aria-hidden="true">📈</span><span>Margem</span></a></nav></aside>
+<aside class="menu"><div class="marca"><i>S</i>Shopee Control</div><nav><a href="#dashboard"><span aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg></span><span>Dashboard</span></a><a href="#financeiro"><span aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/><circle cx="16.5" cy="14.5" r="1.2"/></svg></span><span>Financeiro</span></a><a href="#estoque"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/></svg></span><span>Estoque</span></a><a href="#margem"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></svg></span><span>Margem</span></a></nav></aside>
 <div class="conteudo">
 <header class="topo"><h1 id="titulo">Dashboard</h1><div class="filtros">
 <div class="seg" id="f-loja"><button type="button" data-acao="loja" data-v="todas">TOTAL</button><button type="button" data-acao="loja" data-v="estamparia">Estamparia</button><button type="button" data-acao="loja" data-v="tmpsd">TMPSD</button></div>
@@ -132,17 +153,21 @@ const Core = (() => {
     if (!valido(p)) return { valido: false, completo: false, faltas, itens: [] };
     if (p.repasse === null || p.repasse === undefined) faltas.push("repasse");
     const unidades = p.itens.reduce((s, i) => s + i.qtd, 0);
-    const emb = custoVigente(db, "embalagem", "", p.data);
-    if (emb === null) faltas.push("custo da embalagem");
+    let avulsas = 0; // peças sem custo completo: somam camiseta, vinil e embalagem separados
     const itens = p.itens.map(i => {
+      const completo = custoVigente(db, "completo", i.modelo || "Regular", p.data);
+      if (completo !== null) return { ...i, camisa: r2(completo * i.qtd), vinil: 0, inclusa: true };
+      avulsas += i.qtd;
       const camisa = custoVigente(db, "camiseta", i.modelo || "Regular", p.data);
       const vinil = custoVigente(db, "vinil", i.arte, p.data);
       if (camisa === null) faltas.push("custo da camiseta " + (i.modelo || "Regular"));
       if (vinil === null) faltas.push("vinil da arte");
       return { ...i, camisa: r2((camisa || 0) * i.qtd), vinil: r2((vinil || 0) * i.qtd) };
     });
+    const emb = custoVigente(db, "embalagem", "", p.data);
+    if (avulsas && emb === null) faltas.push("custo da embalagem");
     const camisetas = soma(itens, i => i.camisa), vinil = soma(itens, i => i.vinil);
-    const embalagem = r2((emb || 0) * (db.config.embalagemPor === "pedido" ? 1 : unidades));
+    const embalagem = r2(avulsas ? (emb || 0) * (db.config.embalagemPor === "pedido" ? 1 : avulsas) : 0);
     const ads = p.ads || 0, fat = faturamento(p);
     const custo = r2(camisetas + vinil + embalagem + ads);
     const completo = faltas.length === 0;
@@ -180,9 +205,10 @@ const Core = (() => {
     const operacionais = soma(gastos.filter(d => d.categoria !== "Ads" && !COMPRAS.includes(d.categoria)), d => d.valor);
     const lucroPedidos = soma(ok, m => m.lucro), fatCalc = soma(ok, m => m.faturamento);
     const lucro = r2(lucroPedidos - adsSem - operacionais);
+    const repasseCalc = soma(ok, m => m.repasse), custoPecas = soma(ok, m => m.camisetas + m.vinil + m.embalagem);
     const categorias = {};
     pagos.forEach(d => categorias[d.categoria] = r2((categorias[d.categoria] || 0) + d.valor));
-    return { pedidos: pedidos.length, calculados: ok.length, unidades: pedidos.reduce((s, p) => s + p.itens.reduce((a, i) => a + i.qtd, 0), 0),
+    return { repasseCalculado: repasseCalc, taxas: r2(fatCalc - repasseCalc), custoPecas, adsAtribuidos: adsAtrib, pedidos: pedidos.length, calculados: ok.length, unidades: pedidos.reduce((s, p) => s + p.itens.reduce((a, i) => a + i.qtd, 0), 0),
       faturamento: soma(pedidos, faturamento), faturamentoCalculado: fatCalc, repasse: soma(pedidos, p => p.repasse), lucroPedidos, adsSemAtribuicao: adsSem, operacionais, lucro,
       pct: fatCalc > 0 ? r2(lucro / fatCalc * 100) : null, categorias,
       custosPecas: { Camisetas: soma(ok, m => m.camisetas), Vinil: soma(ok, m => m.vinil), Embalagem: soma(ok, m => m.embalagem), "Ads atribuídos": soma(ok, m => m.ads) } };
@@ -234,6 +260,16 @@ const Core = (() => {
     return Object.values(linhas).map(l => ({ ...l, disponivel: l.fisico - l.reservado - l.danificado,
       repor: !!l.contado && l.fisico - l.reservado - l.danificado <= db.config.minimo }));
   }
+  function aSeparar(db, loja) {
+    const g = {};
+    db.pedidos.filter(p => p.status === "a_enviar" && (loja === "todas" || p.loja === loja)).forEach(p => p.itens.forEach(i => {
+      const k = [p.loja, cor(i.cor), tamanho(i.tamanho), i.arte].join("|");
+      (g[k] ||= { loja: p.loja, cor: cor(i.cor), tamanho: tamanho(i.tamanho), arte: i.arte, qtd: 0, prazo: p.prazo }).qtd += i.qtd;
+      if (p.prazo && (!g[k].prazo || p.prazo < g[k].prazo)) g[k].prazo = p.prazo;
+    }));
+    return Object.values(g).sort((a, b) => (a.prazo || "9").localeCompare(b.prazo || "9") || a.loja.localeCompare(b.loja) || a.cor.localeCompare(b.cor));
+  }
+  const faltaVinil = (db, p, i) => custoVigente(db, "completo", i.modelo || "Regular", p.data) === null && custoVigente(db, "vinil", i.arte, p.data) === null;
   function vendidos(db, ini, fim) {
     return db.pedidos.filter(p => valido(p) && p.data >= ini && p.data <= fim)
       .flatMap(p => p.itens.map(i => ({ loja: p.loja, cor: cor(enviadoComo(i).cor), tamanho: tamanho(enviadoComo(i).tamanho), qtd: i.qtd })));
@@ -260,7 +296,7 @@ const Core = (() => {
     if (repor.length) add("al", "Repor: " + repor.map(l => `${l.cor} ${l.tamanho} (${l.disponivel})`).join(" · "), "estoque");
     const semRep = peds.filter(p => p.repasse === null).length;
     if (semRep) add("al", `${semRep} pedido(s) sem repasse informado — ficam fora do lucro`, "financeiro");
-    const semVinil = new Set(peds.flatMap(p => p.itens.filter(i => custoVigente(db, "vinil", i.arte, p.data) === null).map(i => i.arte)));
+    const semVinil = new Set(peds.flatMap(p => p.itens.filter(i => faltaVinil(db, p, i)).map(i => i.arte)));
     if (semVinil.size) add("al", `${semVinil.size} arte(s) sem custo de vinil — pedidos ficam fora do lucro`, "margem");
     return a.sort((x, y) => (x.nivel === "er" ? 0 : 1) - (y.nivel === "er" ? 0 : 1));
   }
@@ -360,7 +396,7 @@ const Core = (() => {
     }
     return res;
   }
-  return { LOJAS, CAMPOS, COMPRAS, r2, norm, vazio, cor, tamanho, variacao, numero, dataISO, somarDias, intervalo, custoVigente, valido, faturamento, margemPedido, porProduto, resumo, dinheiro, estoque, chaveVar, divergente, autorizado, alertas, vendidos, migrarLegado, csv, mapear, statusDe, importar };
+  return { LOJAS, CAMPOS, COMPRAS, r2, norm, vazio, cor, tamanho, variacao, numero, dataISO, somarDias, intervalo, custoVigente, valido, faturamento, margemPedido, porProduto, resumo, dinheiro, estoque, chaveVar, divergente, autorizado, alertas, vendidos, aSeparar, faltaVinil, migrarLegado, csv, mapear, statusDe, importar };
 })();
 if (typeof module !== "undefined") module.exports = Core;
 </script>
@@ -415,31 +451,37 @@ const marcaLoja = l => LOGOS[l] ? `<img class="logo" src="${LOGOS[l]}" alt="">` 
 
 function telaDashboard() {
   const r = resumoAtual(ui.loja), $$ = C.dinheiro(db, ui.loja), est = C.estoque(db), al = C.alertas(db, ui.loja, hoje());
-  const contados = est.filter(l => l.contado);
+  const contados = est.filter(l => l.contado), sep = C.aSeparar(db, ui.loja);
   const prox = db.despesas.filter(d => d.tipo === "gasto" && d.pago === false && d.data <= C.somarDias(hoje(), 30) && (ui.loja === "todas" || d.loja === ui.loja));
-  const parcial = r.pedidos > r.calculados ? `parcial: ${r.calculados} de ${r.pedidos} pedidos` : `${r.calculados} pedido(s) calculado(s)`;
-  const temLucro = r.calculados || r.operacionais || r.adsSemAtribuicao;
-  const lojas = Object.keys(C.LOJAS).map(l => [l, resumoAtual(l)]), tot = resumoAtual("todas");
-  const linhaLoja = (nome, x, upd) => `<tr><td><b>${nome}</b></td><td class="n">${x.pedidos}</td><td class="n">${R(x.faturamento)}</td><td class="n">${R(x.repasse)}</td><td class="n ${cls(x.lucro)}">${x.calculados || x.operacionais || x.adsSemAtribuicao ? R(x.lucro) : "—"}</td><td class="n">${P(x.pct)}</td><td>${upd}</td></tr>`;
+  const temLucro = r.calculados || r.operacionais || r.adsSemAtribuicao, lucro = temLucro ? r.lucro : 0;
+  const parcial = r.pedidos > r.calculados ? `parcial: ${r.calculados} de ${r.pedidos} pedidos` : `${r.calculados} pedido(s) no cálculo`;
+  const lojas = ui.loja === "todas" ? Object.keys(C.LOJAS) : [ui.loja];
+  const cartaoLoja = l => { const x = resumoAtual(l); const antes = C.r2(x.lucroPedidos - x.adsSemAtribuicao - x.operacionais);
+    return `<article class="loja ${l}"><header>${marcaLoja(l)}<div><h2>${C.LOJAS[l]}</h2><span>${x.pedidos} pedidos · ${x.unidades} camisetas</span></div></header>
+      <div class="destaque"><div><small>Lucro das vendas</small><b class="${cls(antes)}">${Z(antes)}</b></div><div><small>Margem</small><b class="${cls(x.pct)}">${P(x.pct ?? 0)}</b></div></div>
+      <dl><dt>Faturamento</dt><dd>${R(x.faturamento)}</dd><dt>Taxas e cupons Shopee</dt><dd>− ${R(x.taxas)}</dd><dt>Repasse</dt><dd>${R(x.repasse)}</dd><dt>Custo das camisetas</dt><dd>− ${R(x.custoPecas)}</dd></dl></article>`; };
+  const conta = [["Faturamento", r.faturamentoCalculado, ""], ["Taxas e cupons Shopee", -r.taxas, ""], ["Repasse", r.repasseCalculado, "sub"], ["Custo das camisetas (tudo incluso)", -r.custoPecas, ""], ["Ads", -C.r2(r.adsAtribuidos + r.adsSemAtribuicao), ""], ["Outros gastos (ferramentas, frete…)", -r.operacionais, ""], ["Lucro líquido", lucro, "fim"]];
   const gastos = Object.entries(r.categorias).sort((a, b) => b[1] - a[1]), maior = Math.max(1, ...gastos.map(g => g[1]));
-  return `<div class="cards">
-    ${card("Faturamento", R(r.faturamento), `${r.pedidos} pedidos · ${r.unidades} un.`)}
-    ${card("Lucro líquido", Z(temLucro ? r.lucro : 0), parcial, temLucro ? cls(r.lucro) : "")}
-    ${card("Margem líquida", P(r.pct ?? 0), "sobre o faturamento calculado", cls(r.pct))}
-    ${card("Unidades em estoque", contados.reduce((s, l) => s + l.fisico, 0), contados.length ? `${contados.reduce((s, l) => s + l.disponivel, 0)} disponíveis · estoque único` : "ainda sem contagem")}
-    ${card("Caixa disponível", Z($$.caixa), ui.loja !== "todas" ? "só na visão TOTAL" : $$.caixa === null ? "ainda não informado" : "saldo informado + movimentos")}
-    ${card("Retido na Shopee", R($$.retido), $$.retidoSemValor ? `+ ${$$.retidoSemValor} pedido(s) sem valor` : "repasses ainda não liberados")}
-    ${card("Liberado pela Shopee", R($$.carteira ?? $$.liberado), $$.carteira !== null ? "na carteira, ainda não sacado" : "total já liberado em pedidos")}
-    ${card("Contas a pagar (30 dias)", R(prox.reduce((s, d) => s + d.valor, 0)), `${prox.length} conta(s), inclui vencidas`)}
+  return `<div class="herois">
+    <div class="heroi escuro"><small>Faturamento</small><b>${R(r.faturamento)}</b><span>${r.pedidos} pedidos · ${r.unidades} camisetas</span></div>
+    <div class="heroi ${lucro < 0 ? "ruim" : "bom"}"><small>Lucro líquido</small><b>${Z(lucro)}</b><span>${parcial}, já com os gastos</span></div>
+    <div class="heroi"><small>Margem líquida</small><b class="${cls(r.pct)}">${P(r.pct ?? 0)}</b><span>sobre o faturamento</span></div>
   </div>
-  ${painel(`Precisa de atenção (${al.length})`, al.length ? al.slice(0, 12).map(a => `<div class="alerta ${a.nivel}"><span>${esc(a.texto)}</span><a href="#${a.ir}">ver</a></div>`).join("") + (al.length > 12 ? `<div class="vazio">e mais ${al.length - 12}</div>` : "") : `<div class="vazio">Nenhuma pendência.</div>`)}
-  ${painel("Lojas lado a lado", tabela(["Loja", "#Pedidos", "#Faturamento", "#Repasse", "#Lucro líquido", "#Margem", "Observação"],
-    [...lojas.map(([l, x]) => linhaLoja(marcaLoja(l) + C.LOJAS[l], x, "")), linhaLoja("TOTAL", tot, "inclui gastos compartilhados")], ""))}
+  <div class="cards">
+    ${card("Retido na Shopee", R($$.retido), $$.retidoSemValor ? `+ ${$$.retidoSemValor} sem valor` : "ainda não liberado")}
+    ${card(ui.loja === "todas" ? "Carteira Shopee" : "Liberado", Z(ui.loja === "todas" ? $$.carteira : $$.liberado), ui.loja === "todas" ? "disponível para saque" : "de pedidos do mês")}
+    ${card("Caixa disponível", Z($$.caixa), ui.loja !== "todas" ? "só na visão TOTAL" : $$.caixa === null ? "ainda não informado" : "saldo + movimentos")}
+    ${card("Estoque", contados.reduce((s, l) => s + l.fisico, 0), contados.length ? `${contados.reduce((s, l) => s + l.disponivel, 0)} disponíveis` : "ainda sem contagem")}
+  </div>
+  <div class="lojas">${lojas.map(cartaoLoja).join("")}</div>
+  ${painel(`Para separar e enviar (${sep.reduce((s, x) => s + x.qtd, 0)} camisetas)`, tabela(["Peça e estampa", "#Qtd", "Loja e prazo"], sep.map(x => `<tr><td class="larga"><i class="bola ${C.norm(x.cor)}"></i><b>${esc(x.cor)} · ${esc(x.tamanho)}</b><small class="arte">${esc(x.arte)}</small></td><td class="n"><b class="qtd">${x.qtd}</b></td><td>${C.LOJAS[x.loja]}<br><span class="tag ${x.prazo && x.prazo <= hoje() ? "er" : "al"}">${D(x.prazo)}</span></td></tr>`), "Nada pendente de envio."))}
   <div class="duas">
-   ${painel("Dinheiro que saiu (pago no período)", gastos.length ? `<div class="corpo">${gastos.map(([c, v]) => `<div class="barra-cat"><span>${esc(c)}</span><span><i style="width:${v / maior * 100}%"></i></span><b>${R(v)}</b></div>`).join("")}</div>` : `<div class="vazio">Nenhum gasto no período.</div>`)}
-   ${painel("Como o lucro é formado", tabela(["Item", "#Valor"], [["Repasse dos pedidos calculados", R(C.r2(r.lucroPedidos + Object.values(r.custosPecas).reduce((a, b) => a + b, 0)))], ...Object.entries(r.custosPecas).map(([k, v]) => ["(−) " + k, R(v)]), ["(−) Ads sem pedido atribuído", R(r.adsSemAtribuicao)], ["(−) Frete, ferramentas e outros", R(r.operacionais)], ["<b>Lucro líquido</b>", `<b>${temLucro ? R(r.lucro) : "—"}</b>`]].map(([a, b]) => `<tr><td>${a}</td><td class="n">${b}</td></tr>`), ""))}
+   ${painel("Do faturamento ao lucro", `<div class="conta">${conta.map(([n, v, k]) => `<div class="${k}"><span>${n}</span><b class="${k === "fim" ? cls(v) : ""}">${v < 0 ? "− " : ""}${R(Math.abs(v))}</b></div>`).join("")}</div>`)}
+   <div>${painel(`Precisa de atenção (${al.length})`, al.length ? al.slice(0, 8).map(a => `<div class="alerta ${a.nivel}"><span>${esc(a.texto)}</span><a href="#${a.ir}">ver</a></div>`).join("") + (al.length > 8 ? `<div class="vazio">e mais ${al.length - 8}</div>` : "") : `<div class="vazio">Nenhuma pendência.</div>`)}
+   ${painel("Dinheiro que saiu no período", gastos.length ? `<div class="corpo">${gastos.map(([n, v]) => `<div class="barra-cat"><span>${esc(n)}</span><span><i style="width:${v / maior * 100}%"></i></span><b>${R(v)}</b></div>`).join("")}</div>` : `<div class="vazio">Nenhum gasto.</div>`)}
+   ${prox.length ? painel("Contas a pagar (30 dias)", `<div class="corpo"><b>${R(prox.reduce((s, d) => s + d.valor, 0))}</b> em ${prox.length} conta(s)</div>`) : ""}</div>
   </div>
-  <p class="nota">As taxas da Shopee já saem antes do repasse e não são descontadas de novo. Compras de camiseta, vinil e embalagem reduzem o caixa; no lucro entra o custo de cada peça vendida. Gastos "compartilhados" aparecem só no TOTAL. O lucro não inclui impostos nem retiradas dos sócios.</p>`;
+  <p class="nota">Custo por camiseta já inclui peça, vinil e embalagem. As taxas saem antes do repasse e não são descontadas de novo. Gastos compartilhados entram só no TOTAL. Pedidos não concluídos ainda podem ser cancelados ou devolvidos. Impostos não incluídos.</p>`;
 }
 const rodape = () => `<div class="acoes" style="margin-bottom:18px">${btn("saldos", "Informar saldos", "", "btn sec")}${btn("backup", "Baixar backup", "", "btn sec")}<label class="btn sec">Restaurar backup<input type="file" id="restaurar" accept=".json" hidden></label></div><p class="nota">Os dados ficam só neste navegador. Baixe o backup com frequência e nunca envie ao GitHub.</p>`;
 function telaFinanceiro() {
@@ -482,13 +524,13 @@ function telaMargem() {
   const [ini, fim] = C.intervalo(ui.periodo, hoje());
   const peds = db.pedidos.filter(p => (ui.loja === "todas" || p.loja === ui.loja) && p.data >= ini && p.data <= fim && C.valido(p));
   const prod = C.porProduto(db, peds);
-  const semVinil = [...new Set(db.pedidos.flatMap(p => p.itens.filter(i => C.custoVigente(db, "vinil", i.arte, p.data) === null).map(i => i.arte)))];
+  const semVinil = [...new Set(db.pedidos.flatMap(p => p.itens.filter(i => C.faltaVinil(db, p, i)).map(i => i.arte)))];
   return `${semVinil.length ? painel("Artes sem custo de vinil", tabela(["Arte", ""], semVinil.map(a => `<tr><td class="larga">${esc(a)}</td><td>${btn("custo", "Informar vinil", `data-arte="${esc(a)}"`, "mini")}</td></tr>`), "")) : ""}
   ${painel("Por loja", tabela(["Loja", "#Faturamento", "#Lucro líquido", "#Margem"], Object.keys(C.LOJAS).filter(l => ui.loja === "todas" || l === ui.loja).map(l => { const r = resumoAtual(l); return `<tr><td>${C.LOJAS[l]}</td><td class="n">${R(r.faturamento)}</td><td class="n ${cls(r.lucro)}">${r.calculados || r.operacionais || r.adsSemAtribuicao ? R(r.lucro) : "—"}</td><td class="n">${P(r.pct)}</td></tr>`; }), ""))}
   ${painel("Por produto / arte", tabela(["Arte", "#Unidades", "#Faturamento", "#Lucro", "#Margem"], prod.map(g => `<tr><td class="larga">${esc(g.arte)}</td><td class="n">${g.unidades}</td><td class="n">${R(g.faturamento)}</td><td class="n ${cls(g.lucro)}">${R(g.lucro)}</td><td class="n">${P(g.pct)}</td></tr>`), "Sem pedidos com dados completos no período."))}
-  ${painel("Por pedido", tabela(["Pedido", "Loja", "#Repasse", "#Camiseta", "#Vinil", "#Embalagem", "#Ads", "#Lucro", "#Margem"], peds.map(p => { const m = C.margemPedido(db, p); return `<tr><td>${esc(p.numero)}</td><td>${lojaNome(p.loja)}</td><td class="n">${R(m.repasse)}</td><td class="n">${R(m.camisetas)}</td><td class="n">${R(m.vinil)}</td><td class="n">${R(m.embalagem)}</td><td class="n">${R(m.ads)}</td><td class="n ${cls(m.lucro)}">${m.completo ? R(m.lucro) : `<span class="tag al">falta ${esc(m.faltas.join(", "))}</span>`}</td><td class="n">${P(m.pct)}</td></tr>`; }), "Sem pedidos no período."))}
+  ${painel("Por pedido", tabela(["Pedido", "Loja", "#Faturamento", "#Taxas", "#Repasse", "#Custo", "#Ads", "#Lucro", "#Margem"], peds.map(p => { const m = C.margemPedido(db, p); return `<tr><td>${esc(p.numero)}</td><td>${lojaNome(p.loja)}</td><td class="n">${R(m.faturamento)}</td><td class="n">${m.repasse === null ? "—" : R(C.r2(m.faturamento - m.repasse))}</td><td class="n">${R(m.repasse)}</td><td class="n">${R(C.r2(m.camisetas + m.vinil + m.embalagem))}</td><td class="n">${R(m.ads)}</td><td class="n ${cls(m.lucro)}">${m.completo ? R(m.lucro) : `<span class="tag al">falta ${esc(m.faltas.join(", "))}</span>`}</td><td class="n">${P(m.pct)}</td></tr>`; }), "Sem pedidos no período."))}
   ${painel("Custos e datas de vigência", tabela(["Tipo", "Modelo / arte", "#Valor", "Vale a partir de", ""], [...db.custos].sort((a, b) => a.tipo.localeCompare(b.tipo) || a.chave.localeCompare(b.chave) || b.desde.localeCompare(a.desde)).map(c => `<tr><td>${esc(c.tipo)}</td><td class="larga">${esc(c.chave || "—")}</td><td class="n">${R(c.valor)}</td><td>${D(c.desde)}</td><td class="acoes">${btn("custo", "Editar", `data-id="${esc(c.id)}"`, "mini")}${btn("excluir-custo", "Excluir", `data-id="${esc(c.id)}"`, "mini")}</td></tr>`), "Sem custos."), btn("custo", "+ Custo"))}
-  <p class="nota">Cada pedido usa o custo vigente na data dele. Para um preço novo, crie outro custo com a nova data em vez de editar o antigo. Por produto, repasse, embalagem e Ads são rateados pelo preço de cada item.</p>`;
+  <p class="nota">Cada pedido usa o custo vigente na data dele. O custo "completo" já inclui peça, vinil e embalagem; camiseta e embalagem avulsas só valem para modelos sem custo completo. Para um preço novo, crie outro custo com a nova data em vez de editar o antigo. Por produto, repasse, embalagem e Ads são rateados pelo preço de cada item.</p>`;
 }
 const TELAS = { dashboard: ["Dashboard", telaDashboard], financeiro: ["Financeiro", telaFinanceiro], estoque: ["Estoque", telaEstoque], margem: ["Margem", telaMargem] };
 function desenhar() {
@@ -547,7 +589,7 @@ function formEstoque() {
 }
 function formCusto(id, arte) {
   const c = db.custos.find(x => x.id === id) || { tipo: arte ? "vinil" : "camiseta", chave: arte || "", valor: "", desde: "2026-01-01" };
-  abrir(id ? "Editar custo" : "Novo custo", `<div class="grade">${lista("tipo", "Tipo", [["camiseta", "Camiseta (por modelo)"], ["vinil", "Vinil (por arte, por peça)"], ["embalagem", "Embalagem"]], c.tipo)}${campo("chave", "Modelo ou nome exato da arte", c.chave)}${campo("valor", "Custo (R$)", c.valor, 'inputmode="decimal"')}${campo("desde", "Vale a partir de", c.desde, 'type="date" required')}${campo("altura", "Vinil: altura da arte em cm (opcional)", "", 'inputmode="decimal"')}${campo("porCm", "Vinil: R$ por cm de altura", "0,28", 'inputmode="decimal"')}</div><p class="nota" style="margin-top:8px">Se deixar o custo em branco, o vinil é calculado por altura × R$/cm.</p>`, v => {
+  abrir(id ? "Editar custo" : "Novo custo", `<div class="grade">${lista("tipo", "Tipo", [["completo", "Camiseta completa (peça + vinil + embalagem)"], ["camiseta", "Camiseta lisa (por modelo)"], ["vinil", "Vinil (por arte, por peça)"], ["embalagem", "Embalagem"]], c.tipo)}${campo("chave", "Modelo ou nome exato da arte", c.chave)}${campo("valor", "Custo (R$)", c.valor, 'inputmode="decimal"')}${campo("desde", "Vale a partir de", c.desde, 'type="date" required')}${campo("altura", "Vinil: altura da arte em cm (opcional)", "", 'inputmode="decimal"')}${campo("porCm", "Vinil: R$ por cm de altura", "0,28", 'inputmode="decimal"')}</div><p class="nota" style="margin-top:8px">Se deixar o custo em branco, o vinil é calculado por altura × R$/cm.</p>`, v => {
     let valor = C.numero(v.valor);
     if (v.valor.trim() === "" && v.tipo === "vinil") { const a = C.numero(v.altura), p = C.numero(v.porCm); if (a > 0 && p > 0) valor = C.r2(a * p); }
     if (valor === null || valor < 0) return "Informe o custo (ou a altura da arte).";
