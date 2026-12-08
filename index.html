@@ -191,7 +191,7 @@ const Core = (() => {
       .sort((a, b) => b.lucro - a.lucro);
   }
   /* Compras de camiseta, vinil e embalagem saem do caixa, mas o lucro usa o custo por peça vendida (não conta duas vezes). */
-  const COMPRAS = ["Camisetas", "Vinil", "Embalagem"];
+  const COMPRAS = ["Camisetas", "Vinil", "Embalagem"], EXTRA = "Ferramentas";
   function resumo(db, loja, ini, fim) {
     const naLoja = x => loja === "todas" || x.loja === loja;
     const noPeriodo = d => d >= ini && d <= fim;
@@ -202,13 +202,14 @@ const Core = (() => {
     const adsGasto = soma(gastos.filter(d => d.categoria === "Ads"), d => d.valor);
     const adsAtrib = soma(ok, m => m.ads);
     const adsSem = r2(Math.max(0, adsGasto - adsAtrib));
-    const operacionais = soma(gastos.filter(d => d.categoria !== "Ads" && !COMPRAS.includes(d.categoria)), d => d.valor);
+    const operacionais = soma(gastos.filter(d => d.categoria !== "Ads" && d.categoria !== EXTRA && !COMPRAS.includes(d.categoria)), d => d.valor);
+    const extras = soma(gastos.filter(d => d.categoria === EXTRA), d => d.valor); // fora do resultado da loja
     const lucroPedidos = soma(ok, m => m.lucro), fatCalc = soma(ok, m => m.faturamento);
     const lucro = r2(lucroPedidos - adsSem - operacionais);
     const repasseCalc = soma(ok, m => m.repasse), custoPecas = soma(ok, m => m.camisetas + m.vinil + m.embalagem);
     const categorias = {};
-    pagos.forEach(d => categorias[d.categoria] = r2((categorias[d.categoria] || 0) + d.valor));
-    return { repasseCalculado: repasseCalc, taxas: r2(fatCalc - repasseCalc), custoPecas, adsAtribuidos: adsAtrib, pedidos: pedidos.length, calculados: ok.length, unidades: pedidos.reduce((s, p) => s + p.itens.reduce((a, i) => a + i.qtd, 0), 0),
+    pagos.filter(d => d.categoria !== EXTRA).forEach(d => categorias[d.categoria] = r2((categorias[d.categoria] || 0) + d.valor));
+    return { extras, lucroComExtras: r2(lucro - extras), repasseCalculado: repasseCalc, taxas: r2(fatCalc - repasseCalc), custoPecas, adsAtribuidos: adsAtrib, pedidos: pedidos.length, calculados: ok.length, unidades: pedidos.reduce((s, p) => s + p.itens.reduce((a, i) => a + i.qtd, 0), 0),
       faturamento: soma(pedidos, faturamento), faturamentoCalculado: fatCalc, repasse: soma(pedidos, p => p.repasse), lucroPedidos, adsSemAtribuicao: adsSem, operacionais, lucro,
       pct: fatCalc > 0 ? r2(lucro / fatCalc * 100) : null, categorias,
       custosPecas: { Camisetas: soma(ok, m => m.camisetas), Vinil: soma(ok, m => m.vinil), Embalagem: soma(ok, m => m.embalagem), "Ads atribuídos": soma(ok, m => m.ads) } };
@@ -449,6 +450,12 @@ const resumoAtual = loja => C.resumo(db, loja, ...C.intervalo(ui.periodo, hoje()
 const LOGOS = { estamparia: "", tmpsd: "" };
 const marcaLoja = l => LOGOS[l] ? `<img class="logo" src="${LOGOS[l]}" alt="">` : `<span class="logo">${C.LOJAS[l][0]}</span>`;
 
+function quadroExtras(r, lucro) {
+  const [ini, fim] = C.intervalo(ui.periodo, hoje());
+  const itens = db.despesas.filter(d => d.tipo === "gasto" && d.categoria === "Ferramentas" && d.data >= ini && d.data <= fim && (ui.loja === "todas" || d.loja === ui.loja));
+  const corpo = itens.length ? `<div class="conta"><div><span>Lucro da loja</span><b class="${cls(lucro)}">${Z(lucro)}</b></div>${itens.map(d => `<div><span>${esc(d.descricao || "Ferramenta")}</span><b>− ${R(d.valor)}</b></div>`).join("")}<div class="fim"><span>Sobra no bolso, pagando as ferramentas</span><b class="${cls(r.lucroComExtras)}">${Z(C.r2(lucro - r.extras))}</b></div></div>` : `<div class="vazio">Nenhuma nesta visão. Gastos compartilhados aparecem no TOTAL.</div>`;
+  return painel("Ferramentas extras (não entram no lucro da loja)", corpo);
+}
 function telaDashboard() {
   const r = resumoAtual(ui.loja), $$ = C.dinheiro(db, ui.loja), est = C.estoque(db), al = C.alertas(db, ui.loja, hoje());
   const contados = est.filter(l => l.contado), sep = C.aSeparar(db, ui.loja);
@@ -460,12 +467,12 @@ function telaDashboard() {
     return `<article class="loja ${l}"><header>${marcaLoja(l)}<div><h2>${C.LOJAS[l]}</h2><span>${x.pedidos} pedidos · ${x.unidades} camisetas</span></div></header>
       <div class="destaque"><div><small>Lucro das vendas</small><b class="${cls(antes)}">${Z(antes)}</b></div><div><small>Margem</small><b class="${cls(x.pct)}">${P(x.pct ?? 0)}</b></div></div>
       <dl><dt>Faturamento</dt><dd>${R(x.faturamento)}</dd><dt>Taxas e cupons Shopee</dt><dd>− ${R(x.taxas)}</dd><dt>Repasse</dt><dd>${R(x.repasse)}</dd><dt>Custo das camisetas</dt><dd>− ${R(x.custoPecas)}</dd></dl></article>`; };
-  const conta = [["Faturamento", r.faturamentoCalculado, ""], ["Taxas e cupons Shopee", -r.taxas, ""], ["Repasse", r.repasseCalculado, "sub"], ["Custo das camisetas (tudo incluso)", -r.custoPecas, ""], ["Ads", -C.r2(r.adsAtribuidos + r.adsSemAtribuicao), ""], ["Outros gastos (ferramentas, frete…)", -r.operacionais, ""], ["Lucro líquido", lucro, "fim"]];
+  const conta = [["Faturamento", r.faturamentoCalculado, ""], ["Taxas e cupons Shopee", -r.taxas, ""], ["Repasse", r.repasseCalculado, "sub"], ["Custo das camisetas (tudo incluso)", -r.custoPecas, ""], ["Ads", -C.r2(r.adsAtribuidos + r.adsSemAtribuicao), ""], ["Outros gastos da loja (frete…)", -r.operacionais, ""], ["Lucro da loja", lucro, "fim"]];
   const gastos = Object.entries(r.categorias).sort((a, b) => b[1] - a[1]), maior = Math.max(1, ...gastos.map(g => g[1]));
   return `<div class="herois">
     <div class="heroi escuro"><small>Faturamento</small><b>${R(r.faturamento)}</b><span>${r.pedidos} pedidos · ${r.unidades} camisetas</span></div>
-    <div class="heroi ${lucro < 0 ? "ruim" : "bom"}"><small>Lucro líquido</small><b>${Z(lucro)}</b><span>${parcial}, já com os gastos</span></div>
-    <div class="heroi"><small>Margem líquida</small><b class="${cls(r.pct)}">${P(r.pct ?? 0)}</b><span>sobre o faturamento</span></div>
+    <div class="heroi ${lucro < 0 ? "ruim" : "bom"}"><small>Lucro da loja</small><b>${Z(lucro)}</b><span>${parcial}, sem ferramentas extras</span></div>
+    <div class="heroi"><small>Margem da loja</small><b class="${cls(r.pct)}">${P(r.pct ?? 0)}</b><span>sobre o faturamento</span></div>
   </div>
   <div class="cards">
     ${card("Retido na Shopee", R($$.retido), $$.retidoSemValor ? `+ ${$$.retidoSemValor} sem valor` : "ainda não liberado")}
@@ -474,11 +481,12 @@ function telaDashboard() {
     ${card("Estoque", contados.reduce((s, l) => s + l.fisico, 0), contados.length ? `${contados.reduce((s, l) => s + l.disponivel, 0)} disponíveis` : "ainda sem contagem")}
   </div>
   <div class="lojas">${lojas.map(cartaoLoja).join("")}</div>
+  ${quadroExtras(r, lucro)}
   ${painel(`Para separar e enviar (${sep.reduce((s, x) => s + x.qtd, 0)} camisetas)`, tabela(["Peça e estampa", "#Qtd", "Loja e prazo"], sep.map(x => `<tr><td class="larga"><i class="bola ${C.norm(x.cor)}"></i><b>${esc(x.cor)} · ${esc(x.tamanho)}</b><small class="arte">${esc(x.arte)}</small></td><td class="n"><b class="qtd">${x.qtd}</b></td><td>${C.LOJAS[x.loja]}<br><span class="tag ${x.prazo && x.prazo <= hoje() ? "er" : "al"}">${D(x.prazo)}</span></td></tr>`), "Nada pendente de envio."))}
   <div class="duas">
    ${painel("Do faturamento ao lucro", `<div class="conta">${conta.map(([n, v, k]) => `<div class="${k}"><span>${n}</span><b class="${k === "fim" ? cls(v) : ""}">${v < 0 ? "− " : ""}${R(Math.abs(v))}</b></div>`).join("")}</div>`)}
    <div>${painel(`Precisa de atenção (${al.length})`, al.length ? al.slice(0, 8).map(a => `<div class="alerta ${a.nivel}"><span>${esc(a.texto)}</span><a href="#${a.ir}">ver</a></div>`).join("") + (al.length > 8 ? `<div class="vazio">e mais ${al.length - 8}</div>` : "") : `<div class="vazio">Nenhuma pendência.</div>`)}
-   ${painel("Dinheiro que saiu no período", gastos.length ? `<div class="corpo">${gastos.map(([n, v]) => `<div class="barra-cat"><span>${esc(n)}</span><span><i style="width:${v / maior * 100}%"></i></span><b>${R(v)}</b></div>`).join("")}</div>` : `<div class="vazio">Nenhum gasto.</div>`)}
+   ${painel("Gastos da loja no período", gastos.length ? `<div class="corpo">${gastos.map(([n, v]) => `<div class="barra-cat"><span>${esc(n)}</span><span><i style="width:${v / maior * 100}%"></i></span><b>${R(v)}</b></div>`).join("")}</div>` : `<div class="vazio">Nenhum gasto.</div>`)}
    ${prox.length ? painel("Contas a pagar (30 dias)", `<div class="corpo"><b>${R(prox.reduce((s, d) => s + d.valor, 0))}</b> em ${prox.length} conta(s)</div>`) : ""}</div>
   </div>
   <p class="nota">Custo por camiseta já inclui peça, vinil e embalagem. As taxas saem antes do repasse e não são descontadas de novo. Gastos compartilhados entram só no TOTAL. Pedidos não concluídos ainda podem ser cancelados ou devolvidos. Impostos não incluídos.</p>`;
@@ -526,7 +534,7 @@ function telaMargem() {
   const prod = C.porProduto(db, peds);
   const semVinil = [...new Set(db.pedidos.flatMap(p => p.itens.filter(i => C.faltaVinil(db, p, i)).map(i => i.arte)))];
   return `${semVinil.length ? painel("Artes sem custo de vinil", tabela(["Arte", ""], semVinil.map(a => `<tr><td class="larga">${esc(a)}</td><td>${btn("custo", "Informar vinil", `data-arte="${esc(a)}"`, "mini")}</td></tr>`), "")) : ""}
-  ${painel("Por loja", tabela(["Loja", "#Faturamento", "#Lucro líquido", "#Margem"], Object.keys(C.LOJAS).filter(l => ui.loja === "todas" || l === ui.loja).map(l => { const r = resumoAtual(l); return `<tr><td>${C.LOJAS[l]}</td><td class="n">${R(r.faturamento)}</td><td class="n ${cls(r.lucro)}">${r.calculados || r.operacionais || r.adsSemAtribuicao ? R(r.lucro) : "—"}</td><td class="n">${P(r.pct)}</td></tr>`; }), ""))}
+  ${painel("Por loja", tabela(["Loja", "#Faturamento", "#Lucro da loja", "#Margem"], Object.keys(C.LOJAS).filter(l => ui.loja === "todas" || l === ui.loja).map(l => { const r = resumoAtual(l); return `<tr><td>${C.LOJAS[l]}</td><td class="n">${R(r.faturamento)}</td><td class="n ${cls(r.lucro)}">${r.calculados || r.operacionais || r.adsSemAtribuicao ? R(r.lucro) : "—"}</td><td class="n">${P(r.pct)}</td></tr>`; }), ""))}
   ${painel("Por produto / arte", tabela(["Arte", "#Unidades", "#Faturamento", "#Lucro", "#Margem"], prod.map(g => `<tr><td class="larga">${esc(g.arte)}</td><td class="n">${g.unidades}</td><td class="n">${R(g.faturamento)}</td><td class="n ${cls(g.lucro)}">${R(g.lucro)}</td><td class="n">${P(g.pct)}</td></tr>`), "Sem pedidos com dados completos no período."))}
   ${painel("Por pedido", tabela(["Pedido", "Loja", "#Faturamento", "#Taxas", "#Repasse", "#Custo", "#Ads", "#Lucro", "#Margem"], peds.map(p => { const m = C.margemPedido(db, p); return `<tr><td>${esc(p.numero)}</td><td>${lojaNome(p.loja)}</td><td class="n">${R(m.faturamento)}</td><td class="n">${m.repasse === null ? "—" : R(C.r2(m.faturamento - m.repasse))}</td><td class="n">${R(m.repasse)}</td><td class="n">${R(C.r2(m.camisetas + m.vinil + m.embalagem))}</td><td class="n">${R(m.ads)}</td><td class="n ${cls(m.lucro)}">${m.completo ? R(m.lucro) : `<span class="tag al">falta ${esc(m.faltas.join(", "))}</span>`}</td><td class="n">${P(m.pct)}</td></tr>`; }), "Sem pedidos no período."))}
   ${painel("Custos e datas de vigência", tabela(["Tipo", "Modelo / arte", "#Valor", "Vale a partir de", ""], [...db.custos].sort((a, b) => a.tipo.localeCompare(b.tipo) || a.chave.localeCompare(b.chave) || b.desde.localeCompare(a.desde)).map(c => `<tr><td>${esc(c.tipo)}</td><td class="larga">${esc(c.chave || "—")}</td><td class="n">${R(c.valor)}</td><td>${D(c.desde)}</td><td class="acoes">${btn("custo", "Editar", `data-id="${esc(c.id)}"`, "mini")}${btn("excluir-custo", "Excluir", `data-id="${esc(c.id)}"`, "mini")}</td></tr>`), "Sem custos."), btn("custo", "+ Custo"))}
